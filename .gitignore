@@ -9,6 +9,10 @@ dist/
 build/
 *.log
 
+# Databases & Uploads
+careeriq.db
+uploads/
+
 # Environment variables
 .env
 .env.local

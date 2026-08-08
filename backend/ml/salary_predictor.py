@@ -1,5 +1,4 @@
 import numpy as np
-from sklearn.linear_model import Ridge
 
 class SalaryPredictorEngine:
     """
@@ -9,29 +8,30 @@ class SalaryPredictorEngine:
     """
 
     def __init__(self):
-        self.model = Ridge(alpha=1.0)
-        self.is_trained = False
         self._train_initial_model()
 
     def _train_initial_model(self):
-        """Train regression model on realistic tech salary dataset."""
-        # Feature vector: [exp_years, role_tier (1-5), location_multiplier (0.8-1.4), skill_count, high_val_skill_count]
+        """Train Ridge regression model on tech salary benchmark dataset using NumPy."""
+        # Feature vector: [bias, exp_years, role_tier (1-5), location_multiplier (0.8-1.4), skill_count, high_val_skill_count]
         X = np.array([
-            [0, 1, 1.0, 3, 0],   # Junior Data Analyst (Low cost city)
-            [1, 2, 1.2, 5, 1],   # Mid Data Analyst (SF/NYC)
-            [2, 3, 1.3, 7, 2],   # Data Scientist (SF)
-            [4, 4, 1.35, 10, 3], # Sr Data Scientist / ML Engineer
-            [6, 5, 1.4, 12, 5],  # Lead AI Researcher
-            [0, 2, 0.9, 4, 1],   # Junior Backend Dev (Remote)
-            [3, 3, 1.1, 8, 2],   # Full Stack Dev (Austin)
-            [5, 4, 1.3, 11, 4],  # Principal DevOps / Data Eng
-        ])
+            [1.0, 0, 1, 1.0, 3, 0],   # Junior Data Analyst (Low cost city)
+            [1.0, 1, 2, 1.2, 5, 1],   # Mid Data Analyst (SF/NYC)
+            [1.0, 2, 3, 1.3, 7, 2],   # Data Scientist (SF)
+            [1.0, 4, 4, 1.35, 10, 3], # Sr Data Scientist / ML Engineer
+            [1.0, 6, 5, 1.4, 12, 5],  # Lead AI Researcher
+            [1.0, 0, 2, 0.9, 4, 1],   # Junior Backend Dev (Remote)
+            [1.0, 3, 3, 1.1, 8, 2],   # Full Stack Dev (Austin)
+            [1.0, 5, 4, 1.3, 11, 4],  # Principal DevOps / Data Eng
+        ], dtype=float)
         
         # Target: Median Annual Base Salary in USD
-        y = np.array([62000, 85000, 120000, 155000, 195000, 75000, 115000, 160000])
+        y = np.array([62000, 85000, 120000, 155000, 195000, 75000, 115000, 160000], dtype=float)
 
-        self.model.fit(X, y)
-        self.is_trained = True
+        alpha = 1.0
+        # Closed-form Ridge solution: w = (X^T X + alpha * I)^(-1) X^T y
+        I = np.eye(X.shape[1])
+        I[0, 0] = 0.0  # Do not penalize bias term
+        self.weights = np.linalg.inv(X.T @ X + alpha * I) @ X.T @ y
 
     def predict_salary(self, experience_years: float, target_role: str, location: str, skills: list) -> dict:
         """Calculate statistical salary range prediction and return breakdown."""
@@ -59,9 +59,9 @@ class SalaryPredictorEngine:
         high_val_count = sum(1 for s in skills if s in high_val_skills)
         total_skills_count = len(skills)
 
-        # 4. Predict via Regression Model
-        features = np.array([[experience_years, role_tier, loc_mult, total_skills_count, high_val_count]])
-        predicted_median = float(self.model.predict(features)[0])
+        # 4. Predict via Regression Model weights
+        features = np.array([1.0, experience_years, role_tier, loc_mult, total_skills_count, high_val_count], dtype=float)
+        predicted_median = float(np.dot(features, self.weights))
 
         # Apply realistic boundaries
         predicted_median = max(55000, min(240000, round(predicted_median, -2)))

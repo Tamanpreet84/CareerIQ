@@ -1,7 +1,5 @@
 import re
 import os
-import PyPDF2
-import docx
 
 class ResumeParser:
     """NLP & Regex Resume Parsing Engine for PDF and DOCX files."""
@@ -22,6 +20,7 @@ class ResumeParser:
         text = ""
         try:
             if file_type == "application/pdf" or file_path.endswith(".pdf"):
+                import PyPDF2
                 with open(file_path, "rb") as f:
                     reader = PyPDF2.PdfReader(f)
                     for page in reader.pages:
@@ -29,6 +28,7 @@ class ResumeParser:
                         if extracted:
                             text += extracted + "\n"
             elif file_type.endswith("wordprocessingml.document") or file_path.endswith(".docx"):
+                import docx
                 doc = docx.Document(file_path)
                 for para in doc.paragraphs:
                     text += para.text + "\n"

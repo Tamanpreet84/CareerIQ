@@ -24,8 +24,11 @@ from backend.api.admin import router as admin_router
 from backend.api.notifications import router as notifications_router
 from backend.api.report import router as report_router
 
-# Auto-create tables on startup
-Base.metadata.create_all(bind=engine)
+# Auto-create tables safely
+try:
+    Base.metadata.create_all(bind=engine)
+except Exception as e:
+    print("Startup table creation note:", e)
 
 app = FastAPI(
     title="CareerIQ API",
@@ -58,7 +61,11 @@ app.include_router(report_router)
 
 @app.on_event("startup")
 def on_startup():
-    seed_database()
+    if not os.getenv("VERCEL"):
+        try:
+            seed_database()
+        except Exception as e:
+            print("Startup seeding note:", e)
 
 @app.get("/api/health")
 def health_check():

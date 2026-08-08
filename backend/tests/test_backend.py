@@ -14,11 +14,14 @@ def test_health_check():
     assert response.status_code == 200
     assert response.json()["status"] == "healthy"
 
+import uuid
+
 def test_register_and_email_verification():
-    # Register test user
+    # Register test user with unique email
+    unique_email = f"test.candidate.{uuid.uuid4().hex[:6]}@example.com"
     reg_payload = {
         "full_name": "Test Candidate",
-        "email": "test.candidate.qa@example.com",
+        "email": unique_email,
         "password": "TestPassword123!"
     }
     response = client.post("/api/auth/register", json=reg_payload)

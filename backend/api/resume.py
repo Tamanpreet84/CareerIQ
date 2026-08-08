@@ -13,8 +13,15 @@ from backend.ml.ats_analyzer import ats_analyzer_engine
 
 router = APIRouter(prefix="/api/resume", tags=["Resume"])
 
-UPLOAD_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../uploads/resumes"))
-os.makedirs(UPLOAD_DIR, exist_ok=True)
+if os.getenv("VERCEL"):
+    UPLOAD_DIR = "/tmp/uploads/resumes"
+else:
+    UPLOAD_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../uploads/resumes"))
+
+try:
+    os.makedirs(UPLOAD_DIR, exist_ok=True)
+except Exception:
+    pass
 
 class ImproveBulletRequest(BaseModel):
     bullet_point: str

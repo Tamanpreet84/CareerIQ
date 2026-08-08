@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+.venv/
+env/
+venv/
+
+# Build outputs
+dist/
+build/
+*.log
+
+# Environment variables
+.env
+.env.local
+
+# IDE & System
+.DS_Store
+.vscode/
+.idea/

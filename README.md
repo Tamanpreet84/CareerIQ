@@ -2,6 +2,10 @@
 
 > **Tagline**: *"Turn your skills into your next career opportunity."*
 
+[![Vercel Deployment](https://img.shields.io/badge/Vercel-Deployed-success?style=for-the-badge&logo=vercel)](https://careeriq-eight.vercel.app)
+- **Live Demo Production App**: [https://careeriq-eight.vercel.app](https://careeriq-eight.vercel.app)
+- **GitHub Repository**: [https://github.com/Tamanpreet84/CareerIQ](https://github.com/Tamanpreet84/CareerIQ)
+
 CareerIQ is a commercial-grade, full-stack **AI Career Intelligence Platform** designed for students, graduates, and job seekers. It combines Data Science, Machine Learning, NLP, Recommendation Systems, Generative AI, and modern web development to provide actionable career analytics, resume ATS scoring, skill gap identification, salary estimation, personalized career roadmaps, and a 24/7 AI Career Coach.
 
 ---

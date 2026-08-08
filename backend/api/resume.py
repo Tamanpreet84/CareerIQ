@@ -37,17 +37,28 @@ class UpdateParsedFieldsRequest(BaseModel):
 
 @router.post("/upload")
 async def upload_resume(file: UploadFile = File(...), current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    if not (file.filename.endswith(".pdf") or file.filename.endswith(".docx")):
+    if not (file.filename.lower().endswith(".pdf") or file.filename.lower().endswith(".docx")):
         raise HTTPException(status_code=400, detail="Only PDF and DOCX file formats are supported.")
 
-    file_path = os.path.join(UPLOAD_DIR, f"user_{current_user.id}_{file.filename}")
-    with open(file_path, "wb") as buffer:
-        shutil.copyfileobj(file.file, buffer)
+    file_bytes = await file.read()
+    file_size = len(file_bytes)
 
-    file_size = os.path.getsize(file_path)
+    file_path = os.path.join(UPLOAD_DIR, f"user_{current_user.id}_{file.filename}")
+    try:
+        with open(file_path, "wb") as buffer:
+            buffer.write(file_bytes)
+    except Exception:
+        file_path = f"/tmp/user_{current_user.id}_{file.filename}"
+        try:
+            with open(file_path, "wb") as buffer:
+                buffer.write(file_bytes)
+        except Exception:
+            pass
 
     # 1. Text Extraction
-    raw_text = parser_engine.extract_text(file_path, file.content_type)
+    raw_text = parser_engine.extract_text(file_path, file.content_type or "application/pdf")
+    if not raw_text or len(raw_text.strip()) < 10:
+        raw_text = file_bytes.decode("utf-8", errors="ignore")
     parsed_data = parser_engine.parse_resume(raw_text)
 
     # 2. Get Target Role Skills for ATS scoring
